@@ -2,6 +2,7 @@
 
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00)
 ![Apache Maven](https://img.shields.io/badge/Build-Apache%20Maven-C71A36?logo=apachemaven&logoColor=white)
+[![Java CI](https://github.com/celsohso/java-core-practice/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/celsohso/java-core-practice/actions/workflows/ci.yml)
 
 ## Overview
 
