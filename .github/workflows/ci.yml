@@ -1,16 +1,20 @@
+# Workflow name shown in the GitHub Actions interface.
 name: Java CI
 
+# Run this workflow for pushes and pull requests targeting main, or manually.
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
+# Grant only the repository read access this workflow needs by default.
 permissions:
   contents: read
 
 jobs:
+  # Build the application and create its test, JAR, and documentation artifacts.
   build:
     name: Build, Test and Package
     runs-on: ubuntu-latest
@@ -43,3 +47,32 @@ jobs:
           path: target/java-core-practice-1.0-SNAPSHOT.jar
           if-no-files-found: error
           retention-days: 14
+
+      # Upload the generated documentation as a Pages artifact only for
+      # pushes to main. Pull requests and manual runs do not publish.
+      - name: Upload JavaDoc for GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/reports/apidocs
+
+  # Deploy after the build job succeeds, but publish only from the main branch.
+  deploy:
+    name: Publish JavaDoc
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy JavaDoc
+        id: deployment
+        uses: actions/deploy-pages@v5
